@@ -11,7 +11,7 @@
 
 _Projeto desenvolvido para a V (5ª) Feira Científica de Altas Habilidades/Superdotação do Núcleo de Altas Habilidades/Superdotação do Paraná - FENAAH/S e outras feiras_
 
-[Ver Demo](https://airschool.vercel.app) | [Ver Documentação](./docs/index.mdx) | [Ver Código](https://github.com/lucasgab2230/AirSchool) | [Solicitar Feature](https://github.com/lucasgab2230/AirSchool/issues/new)
+[Ver Demo](https://air-school.vercel.app) | [Ver Documentação](./docs/index.mdx) | [Ver Código](https://github.com/lucasgab2230/AirSchool) | [Solicitar Feature](https://github.com/lucasgab2230/AirSchool/issues/new)
 
 </div>
 
