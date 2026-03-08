@@ -1,0 +1,364 @@
+# Componentes
+
+## Visão Geral
+
+O AirSchool utiliza componentes React funcionais com TypeScript. Todos os componentes de UI são **Client Components** (`"use client"`) para suportar interatividade.
+
+---
+
+## Componentes Principais
+
+### 1. CitySelector
+
+Seletor de cidades com busca e categorização de cidades frias.
+
+**Arquivo:** `src/components/CitySelector.tsx`
+
+#### Props
+
+```typescript
+interface CitySelectorProps {
+  cities: Array<{ name: string; lat: number; lon: number }>;
+  selectedCity: string;
+  onCityChange: (city: { name: string; lat: number; lon: number }) => void;
+}
+```
+
+| Prop           | Tipo                                     | Descrição                              |
+|----------------|------------------------------------------|----------------------------------------|
+| `cities`       | `Array<{ name, lat, lon }>`              | Lista de cidades disponíveis           |
+| `selectedCity` | `string`                                 | Nome da cidade atualmente selecionada  |
+| `onCityChange` | `(city) => void`                         | Callback quando cidade é selecionada   |
+
+#### Funcionalidades
+
+- Busca em tempo real com filtro
+- Dropdown com rolagem
+- Separação visual entre "Cidades Mais Frias" e "Outras Cidades"
+- Badge indicando cidade fria selecionada
+- Fecha ao clicar fora
+
+#### Exemplo de Uso
+
+```tsx
+import { CitySelector } from "@/components/CitySelector";
+
+<CitySelector
+  cities={cities}
+  selectedCity={selectedCity.name}
+  onCityChange={(city) => {
+    setSelectedCity(city);
+    fetchData(city.lat, city.lon);
+  }}
+/>
+```
+
+---
+
+### 2. RecommendationCard
+
+Exibe a recomendação de saúde principal baseada no AQI.
+
+**Arquivo:** `src/components/RecommendationCard.tsx`
+
+#### Props
+
+```typescript
+interface RecommendationCardProps {
+  recommendation: HealthRecommendation;
+  cityName?: string;
+  temperature?: number;
+}
+```
+
+| Prop             | Tipo                 | Obrigatório | Descrição                    |
+|------------------|----------------------|-------------|------------------------------|
+| `recommendation` | `HealthRecommendation` | Sim        | Objeto de recomendação       |
+| `cityName`       | `string`             | Não         | Nome da cidade               |
+| `temperature`    | `number`             | Não         | Temperatura atual            |
+
+#### Funcionalidades
+
+- Exibe ícone, título e descrição
+- Mostra temperatura quando fornecida
+- Card destacado indicando se pode ou não sair
+- Seção de orientações para grupos de risco
+- Cores dinâmicas baseadas no nível de qualidade
+
+#### Exemplo de Uso
+
+```tsx
+import { RecommendationCard } from "@/components/RecommendationCard";
+
+<RecommendationCard
+  recommendation={data.recommendation}
+  cityName={data.location.city}
+  temperature={data.weather.temp}
+/>
+```
+
+---
+
+### 3. WeatherCard
+
+Exibe informações meteorológicas atuais.
+
+**Arquivo:** `src/components/WeatherCard.tsx`
+
+#### Props
+
+```typescript
+interface WeatherCardProps {
+  weather: WeatherData;
+}
+```
+
+| Prop      | Tipo          | Descrição              |
+|-----------|---------------|------------------------|
+| `weather` | `WeatherData` | Dados meteorológicos   |
+
+#### Funcionalidades
+
+- Temperatura atual com ícone dinâmico
+- Sensação térmica
+- Umidade relativa
+- Velocidade do vento
+- Pressão atmosférica
+- Cores dinâmicas baseadas na temperatura
+- Alerta para dias frios e secos
+
+#### Exemplo de Uso
+
+```tsx
+import { WeatherCard } from "@/components/WeatherCard";
+
+<WeatherCard weather={data.weather} />
+```
+
+---
+
+### 4. AirQualityDetails
+
+Exibe detalhes de todos os poluentes medidos.
+
+**Arquivo:** `src/components/AirQualityDetails.tsx`
+
+#### Props
+
+```typescript
+interface AirQualityDetailsProps {
+  airQuality: AirQualityData;
+}
+```
+
+| Prop          | Tipo             | Descrição               |
+|---------------|------------------|-------------------------|
+| `airQuality`  | `AirQualityData` | Dados de qualidade do ar|
+
+#### Funcionalidades
+
+- Grid responsivo de poluentes
+- Valores com unidades (μg/m³)
+- Cores dinâmicas baseadas nos limites de cada poluente
+- Efeito hover com escala
+- Legenda dos níveis de AQI
+
+#### Poluentes Exibidos
+
+| Poluente | Nome                         | Unidade  |
+|----------|------------------------------|----------|
+| PM2.5    | Material Particulado Fino    | μg/m³    |
+| PM10     | Material Particulado         | μg/m³    |
+| O₃       | Ozônio                       | μg/m³    |
+| NO₂      | Dióxido de Nitrogênio        | μg/m³    |
+| SO₂      | Dióxido de Enxofre           | μg/m³    |
+| CO       | Monóxido de Carbono          | μg/m³    |
+
+#### Exemplo de Uso
+
+```tsx
+import { AirQualityDetails } from "@/components/AirQualityDetails";
+
+<AirQualityDetails airQuality={data.airQuality} />
+```
+
+---
+
+### 5. ForecastCard
+
+Exibe a previsão de qualidade do ar para 5 dias.
+
+**Arquivo:** `src/components/ForecastCard.tsx`
+
+#### Props
+
+```typescript
+interface ForecastCardProps {
+  forecasts: ForecastDay[];
+}
+```
+
+| Prop        | Tipo            | Descrição                    |
+|-------------|-----------------|------------------------------|
+| `forecasts` | `ForecastDay[]` | Array com previsões diárias  |
+
+#### Funcionalidades
+
+- Grid responsivo (2-5 colunas)
+- Ícone, nome do dia e data
+- Valor do AQI com label
+- Indicador visual se pode ou não sair
+- Cores dinâmicas baseadas no AQI
+- Alerta quando previsão indica dias ruins
+- Legenda dos níveis de AQI
+
+#### Exemplo de Uso
+
+```tsx
+import { ForecastCard } from "@/components/ForecastCard";
+
+<ForecastCard forecasts={forecastData} />
+```
+
+---
+
+## Utilitários
+
+### Funções Auxiliares
+
+**Arquivo:** `src/lib/airQualityUtils.ts`
+
+#### getHealthRecommendationFromAQI
+
+Retorna a recomendação de saúde baseada no valor do AQI.
+
+```typescript
+function getHealthRecommendationFromAQI(aqi: number): HealthRecommendation
+```
+
+| AQI      | Retorno      |
+|----------|--------------|
+| 0-40     | "bom"        |
+| 41-60    | "moderado"   |
+| 61-80    | "ruim"       |
+| 81-100   | "muito-ruim" |
+| 100+     | "perigoso"   |
+
+#### getAQIColor
+
+Retorna a classe Tailwind para cor do texto baseada no AQI.
+
+```typescript
+function getAQIColor(aqi: number): string
+```
+
+#### getAQIBgColor
+
+Retorna a classe Tailwind para cor de fundo baseada no AQI.
+
+```typescript
+function getAQIBgColor(aqi: number): string
+```
+
+#### isColdMonth
+
+Verifica se o mês atual está entre os meses mais frios (maio a setembro).
+
+```typescript
+function isColdMonth(): boolean
+```
+
+---
+
+## Constantes
+
+### AQI_LEVELS
+
+Mapeamento dos níveis de AQI com cores e descrições.
+
+```typescript
+const AQI_LEVELS: Record<number, { level, color, bgColor, title, description }>
+```
+
+### HEALTH_RECOMMENDATIONS
+
+Recomendações detalhadas para cada nível de qualidade do ar.
+
+```typescript
+const HEALTH_RECOMMENDATIONS: Record<string, HealthRecommendation>
+```
+
+### PARANA_CITIES
+
+Lista de 35 cidades do Paraná com coordenadas.
+
+```typescript
+const PARANA_CITIES: Array<{ name: string; lat: number; lon: number }>
+```
+
+### COLD_MONTHS
+
+Meses considerados frios no Paraná.
+
+```typescript
+const COLD_MONTHS: number[] // [5, 6, 7, 8, 9]
+```
+
+---
+
+## Cidades Monitoradas
+
+O projeto monitora **35 cidades** do Paraná:
+
+### Cidades Mais Frias (Destaque)
+
+Guarapuava, Palmas, Ponta Grossa, União da Vitória, Irati, Clevelândia, Inácio Martins, Reserva, Prudentópolis, Telêmaco Borba, Ventania, Bituruna, General Carneiro, Porto Vitória, Cruz Machado, Paula Freitas, Doutor Pedrinho, Rio Negro, Mafra, Canoinhas.
+
+### Outras Cidades
+
+Curitiba, São José dos Pinhais, Pinhais, Piraquara, Colombo, Campo Largo, Araucária, Londrina, Maringá, Cascavel, Foz do Iguaçu, Paranaguá, Apucarana, Toledo, Palotina.
+
+---
+
+## Padrões de Código
+
+### Client Components
+
+Todos os componentes de UI usam `"use client"`:
+
+```typescript
+"use client";
+
+import { useState } from "react";
+// ...
+```
+
+### Tipagem
+
+Props são tipadas com interfaces TypeScript:
+
+```typescript
+interface ComponentNameProps {
+  prop: Type;
+}
+```
+
+### Estilização
+
+Utiliza Tailwind CSS com classes utilitárias:
+
+```typescript
+className="rounded-2xl bg-white p-6 shadow-lg border border-gray-200"
+```
+
+### Responsividade
+
+Grid responsivo com breakpoints:
+
+```typescript
+className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"
+```
+
+---
+
+*Próximo: [Guia de Contribuição](./contributing.mdx)*

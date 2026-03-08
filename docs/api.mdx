@@ -1,0 +1,340 @@
+# API
+
+## Visão Geral
+
+O AirSchool expõe uma API RESTful através das **Next.js API Routes**. Todos os endpoints retornam dados em formato JSON.
+
+## Endpoints
+
+### 1. Qualidade do Ar Atual
+
+Retorna os dados atuais de qualidade do ar e meteorológicos para uma cidade específica.
+
+```
+GET /api/air-quality
+```
+
+#### Parâmetros de Query
+
+| Parâmetro | Tipo   | Obrigatório | Descrição                                               |
+| --------- | ------ | ----------- | ------------------------------------------------------- |
+| `city`    | string | Não         | Nome da cidade (padrão: "Guarapuava")                   |
+| `lat`     | string | Não         | Latitude da cidade (busca automática se não informado)  |
+| `lon`     | string | Não         | Longitude da cidade (busca automática se não informado) |
+
+**Nota:** Se `lat` e `lon` não forem informados, a API busca automaticamente as coordenadas pelo nome da cidade.
+
+#### Exemplo de Requisição
+
+```bash
+curl "http://localhost:3000/api/air-quality?city=Guarapuava"
+```
+
+#### Resposta de Sucesso (200 OK)
+
+```json
+{
+  "location": {
+    "city": "Guarapuava",
+    "state": "Paraná",
+    "country": "Brasil",
+    "lat": -25.395,
+    "lon": -51.457
+  },
+  "airQuality": {
+    "aqi": 25,
+    "pm2_5": 12.5,
+    "pm10": 18.3,
+    "o3": 45.2,
+    "no2": 15.8,
+    "so2": 3.2,
+    "co": 450.5,
+    "nh3": 2.1
+  },
+  "weather": {
+    "temp": 18.5,
+    "feels_like": 17.2,
+    "humidity": 75,
+    "pressure": 1015,
+    "wind_speed": 3.5,
+    "wind_deg": 180,
+    "temp_min": 18.5,
+    "temp_max": 18.5
+  },
+  "recommendation": {
+    "level": "bom",
+    "color": "text-green-700",
+    "bgColor": "bg-gradient-to-br from-green-50 to-green-100",
+    "icon": "✅",
+    "title": "É seguro sair!",
+    "description": "A qualidade do ar está excelente para atividades ao ar livre.",
+    "recommendation": "Aproveite para fazer exercícios ao ar livre, caminhar e brincar. O ar está limpo e saudável!",
+    "canGoOutside": true,
+    "atRiskGroups": "Todos os grupos podem realizar atividades normais."
+  },
+  "updatedAt": "2024-01-15T10:30:00.000Z"
+}
+```
+
+#### Resposta de Erro (400 Bad Request)
+
+```json
+{
+  "error": "Latitude e longitude são obrigatórias"
+}
+```
+
+---
+
+### 2. Previsão de Qualidade do Ar
+
+Retorna a previsão de qualidade do ar para os próximos 5 dias.
+
+```
+GET /api/air-quality/forecast
+```
+
+#### Parâmetros de Query
+
+| Parâmetro | Tipo   | Obrigatório | Descrição                                     |
+| --------- | ------ | ----------- | --------------------------------------------- |
+| `city`    | string | Não         | Nome da cidade (padrão: "Guarapuava")         |
+| `lat`     | string | Não         | Latitude (busca automática se não informado)  |
+| `lon`     | string | Não         | Longitude (busca automática se não informado) |
+
+**Nota:** Se `lat` e `lon` não forem informados, a API busca automaticamente as coordenadas pelo nome da cidade.
+
+#### Exemplo de Requisição
+
+```bash
+curl "http://localhost:3000/api/air-quality/forecast?city=Guarapuava"
+```
+
+#### Resposta de Sucesso (200 OK)
+
+```json
+[
+  {
+    "date": "2024-01-15",
+    "dayName": "Segunda",
+    "airQuality": {
+      "aqi": 25,
+      "pm2_5": 12.5,
+      "pm10": 18.3,
+      "o3": 45.2,
+      "no2": 15.8,
+      "so2": 3.2,
+      "co": 450.5,
+      "nh3": 2.1
+    },
+    "weather": {
+      "temp": 0,
+      "feels_like": 0,
+      "humidity": 0,
+      "pressure": 0,
+      "wind_speed": 0,
+      "wind_deg": 0,
+      "temp_min": 0,
+      "temp_max": 0
+    },
+    "recommendation": {
+      "level": "bom",
+      "canGoOutside": true,
+      "title": "É seguro sair!",
+      "icon": "✅"
+    }
+  }
+]
+```
+
+---
+
+### 3. Lista de Cidades
+
+Retorna a lista de todas as cidades monitoradas do Paraná.
+
+```
+GET /api/cities
+```
+
+#### Exemplo de Requisição
+
+```bash
+curl "http://localhost:3000/api/cities"
+```
+
+#### Resposta de Sucesso (200 OK)
+
+```json
+[
+  { "name": "Guarapuava", "lat": -25.395, "lon": -51.457 },
+  { "name": "Palmas", "lat": -26.484, "lon": -51.989 },
+  { "name": "Ponta Grossa", "lat": -25.094, "lon": -50.163 },
+  { "name": "Curitiba", "lat": -25.429, "lon": -49.267 },
+  ...
+]
+```
+
+---
+
+## Tipos de Dados
+
+### CityAirQuality
+
+```typescript
+interface CityAirQuality {
+  location: LocationData;
+  airQuality: AirQualityData;
+  weather: WeatherData;
+  recommendation: HealthRecommendation;
+  updatedAt: string;
+}
+```
+
+### LocationData
+
+```typescript
+interface LocationData {
+  city: string;
+  state: string;
+  country: string;
+  lat: number;
+  lon: number;
+}
+```
+
+### AirQualityData
+
+```typescript
+interface AirQualityData {
+  aqi: number; // Índice de Qualidade do Ar (European AQI)
+  pm2_5: number; // Material Particulado Fino (μg/m³)
+  pm10: number; // Material Particulado (μg/m³)
+  o3: number; // Ozônio (μg/m³)
+  no2: number; // Dióxido de Nitrogênio (μg/m³)
+  so2: number; // Dióxido de Enxofre (μg/m³)
+  co: number; // Monóxido de Carbono (μg/m³)
+  nh3: number; // Amônia (μg/m³)
+}
+```
+
+### WeatherData
+
+```typescript
+interface WeatherData {
+  temp: number; // Temperatura atual (°C)
+  feels_like: number; // Sensação térmica (°C)
+  humidity: number; // Umidade relativa (%)
+  pressure: number; // Pressão atmosférica (hPa)
+  wind_speed: number; // Velocidade do vento (m/s)
+  wind_deg: number; // Direção do vento (graus)
+  temp_min: number; // Temperatura mínima (°C)
+  temp_max: number; // Temperatura máxima (°C)
+}
+```
+
+### HealthRecommendation
+
+```typescript
+interface HealthRecommendation {
+  level: "bom" | "moderado" | "ruim" | "muito-ruim" | "perigoso";
+  color: string; // Classe Tailwind para cor do texto
+  bgColor: string; // Classe Tailwind para cor de fundo
+  icon: string; // Emoji representativo
+  title: string; // Título da recomendação
+  description: string; // Descrição detalhada
+  recommendation: string; // Recomendação de ação
+  canGoOutside: boolean; // Se é seguro sair
+  atRiskGroups: string; // Orientação para grupos de risco
+}
+```
+
+### ForecastDay
+
+```typescript
+interface ForecastDay {
+  date: string; // Data no formato ISO (YYYY-MM-DD)
+  dayName: string; // Nome do dia da semana
+  airQuality: AirQualityData;
+  weather: WeatherData;
+  recommendation: HealthRecommendation;
+}
+```
+
+---
+
+## Códigos de Status HTTP
+
+| Código | Descrição                                     |
+| ------ | --------------------------------------------- |
+| 200    | Sucesso                                       |
+| 400    | Cidade não encontrada nas cidades disponíveis |
+| 500    | Erro interno ao buscar dados da API externa   |
+
+---
+
+## Cache e Performance
+
+Todos os endpoints utilizam **revalidação de cache** de 30 minutos (1800 segundos) para otimizar as requisições à Open-Meteo API:
+
+```typescript
+fetch(url, { next: { revalidate: 1800 } });
+```
+
+Isso significa que:
+
+- Requisições repetidas dentro de 30 minutos retornam dados em cache
+- Reduz a carga na API externa
+- Melhora o tempo de resposta
+
+---
+
+## API Externa: Open-Meteo
+
+O AirSchool utiliza a **Open-Meteo API** (gratuita) como fonte de dados.
+
+### Air Quality API
+
+```
+https://air-quality-api.open-meteo.com/v1/air-quality
+```
+
+**Parâmetros utilizados:**
+
+- `latitude` - Latitude da cidade
+- `longitude` - Longitude da cidade
+- `hourly` - `pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,ammonia,european_aqi`
+- `timezone` - `America/Sao_Paulo`
+- `forecast_days` - 1 (atual) ou 5 (previsão)
+
+### Weather API
+
+```
+https://api.open-meteo.com/v1/forecast
+```
+
+**Parâmetros utilizados:**
+
+- `latitude` - Latitude da cidade
+- `longitude` - Longitude da cidade
+- `current` - `temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m`
+- `timezone` - `America/Sao_Paulo`
+
+---
+
+## Níveis de AQI (European Air Quality Index)
+
+O índice utilizado é o **European AQI** com a seguinte classificação:
+
+| AQI    | Nível      | Cor      | Recomendação                       |
+| ------ | ---------- | -------- | ---------------------------------- |
+| 0-20   | Muito Bom  | Verde    | Ideal para todas as atividades     |
+| 21-40  | Bom        | Verde    | Seguro para atividades ao ar livre |
+| 41-60  | Moderado   | Amarelo  | Grupos sensíveis devem ter cuidado |
+| 61-80  | Ruim       | Laranja  | Evitar atividades ao ar livre      |
+| 81-100 | Muito Ruim | Vermelho | Não sair de casa                   |
+| 100+   | Perigoso   | Roxo     | Emergência - ficar em casa         |
+
+---
+
+_Próximo: [Componentes](./components.mdx)_

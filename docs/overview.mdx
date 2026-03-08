@@ -1,0 +1,84 @@
+# Visão Geral
+
+## O que é o AirSchool?
+
+O **AirSchool** é uma aplicação web educacional que monitora e exibe informações sobre a qualidade do ar em cidades do estado do Paraná, Brasil. O projeto foi desenvolvido para a **Feira de Altas Habilidades/Superdotação** com o objetivo de conscientizar estudantes e a comunidade escolar sobre os impactos da poluição atmosférica na saúde.
+
+## Problema
+
+Durante os meses mais frios (maio a setembro), as doenças respiratórias se tornam mais comuns no Paraná. A falta de informação sobre a qualidade do ar pode levar a:
+
+- Exposição desnecessária a poluentes
+- Agravamento de condições respiratórias existentes
+- Ausências escolares evitáveis
+- Internações hospitalares preventíveis
+
+## Solução
+
+O AirSchool oferece:
+
+### 1. Monitoramento em Tempo Real
+
+Dados atualizados de qualidade do ar obtidos através da **Open-Meteo API**, incluindo:
+
+- **PM2.5** - Material Particulado Fino
+- **PM10** - Material Particulado
+- **O₃** - Ozônio
+- **NO₂** - Dióxido de Nitrogênio
+- **SO₂** - Dióxido de Enxofre
+- **CO** - Monóxido de Carbono
+
+### 2. Recomendações de Saúde
+
+Baseadas no índice de qualidade do ar (AQI), o sistema fornece orientações claras:
+
+| AQI | Nível | Recomendação |
+|-----|-------|--------------|
+| 0-40 | Bom | Seguro para atividades ao ar livre |
+| 41-60 | Moderado | Grupos sensíveis devem ter cuidado |
+| 61-80 | Ruim | Evitar atividades ao ar livre |
+| 81-100 | Muito Ruim | Não sair de casa |
+| 100+ | Perigoso | Emergência - ficar em casa |
+
+### 3. Previsão para 5 Dias
+
+Antecipação das condições atmosféricas para planejamento de atividades escolares e familiares.
+
+### 4. Foco nas Cidades Mais Frias
+
+Destaque especial para **20+ cidades mais frias do Paraná**, onde os riscos respiratórios são maiores:
+
+- Guarapuava
+- Palmas
+- Ponta Grossa
+- União da Vitória
+- Irati
+- E outras...
+
+## Público-Alvo
+
+- **Estudantes** de escolas públicas e privadas
+- **Professores** e educadores
+- **Pais** e responsáveis
+- **Grupos de risco**: crianças, idosos, gestantes e pessoas com doenças respiratórias
+
+## Impacto Esperado
+
+- ✅ Redução de exposição a poluentes
+- ✅ Menos faltas escolares por problemas respiratórios
+- ✅ Conscientização sobre qualidade do ar
+- ✅ Decisões informadas sobre atividades ao ar livre
+- ✅ Educação ambiental prática
+
+## Tecnologias
+
+O projeto utiliza tecnologias modernas e gratuitas:
+
+- **Next.js 16** - Framework React
+- **TypeScript** - Tipagem estática
+- **Tailwind CSS** - Estilização
+- **Open-Meteo API** - Dados meteorológicos e de qualidade do ar
+
+---
+
+*Próximo: [Arquitetura](./architecture.mdx)*

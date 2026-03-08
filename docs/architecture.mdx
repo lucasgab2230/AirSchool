@@ -1,0 +1,191 @@
+# Arquitetura
+
+## Visão Geral da Arquitetura
+
+O AirSchool segue uma arquitetura moderna baseada em **Next.js App Router**, utilizando renderização do lado do servidor (SSR) e geração estática quando apropriado.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      Cliente (Browser)                       │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │              Componentes React (UI)                  │    │
+│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌──────────┐  │    │
+│  │  │ Header  │ │ CitySel │ │ RecCard │ │ForecastC │  │    │
+│  │  └─────────┘ └─────────┘ └─────────┘ └──────────┘  │    │
+│  └─────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Next.js App Router                        │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │                   API Routes                         │    │
+│  │  ┌──────────────────┐  ┌──────────────────────┐    │    │
+│  │  │ /api/air-quality │  │ /api/air-quality/    │    │    │
+│  │  │                  │  │ forecast             │    │    │
+│  │  └──────────────────┘  └──────────────────────┘    │    │
+│  └─────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Open-Meteo API                            │
+│  ┌────────────────────┐  ┌────────────────────────────┐    │
+│  │ Air Quality API    │  │ Weather API                 │    │
+│  │ (Qualidade do Ar)  │  │ (Meteorologia)              │    │
+│  └────────────────────┘  └────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Estrutura de Diretórios
+
+```
+airschool/
+├── src/
+│   ├── app/                    # App Router (Next.js 16)
+│   │   ├── layout.tsx          # Layout principal
+│   │   ├── page.tsx            # Página inicial
+│   │   └── api/                # API Routes
+│   │       ├── air-quality/
+│   │       │   └── route.ts    # Endpoint de qualidade do ar
+│   │       └── air-quality/
+│   │           └── forecast/
+│   │               └── route.ts # Endpoint de previsão
+│   │
+│   ├── components/             # Componentes React
+│   │   ├── CitySelector.tsx    # Seletor de cidades
+│   │   ├── RecommendationCard.tsx
+│   │   ├── WeatherCard.tsx
+│   │   ├── AirQualityDetails.tsx
+│   │   └── ForecastCard.tsx
+│   │
+│   ├── lib/                    # Utilitários e lógica
+│   │   └── airQualityUtils.ts  # Funções auxiliares
+│   │
+│   └── types/                  # Tipos TypeScript
+│       └── airQuality.ts       # Interfaces e tipos
+│
+├── public/                     # Arquivos estáticos
+├── docs/                       # Documentação (MDX)
+└── package.json
+```
+
+## Tecnologias Detalhadas
+
+### Frontend
+
+| Tecnologia | Propósito |
+|------------|-----------|
+| **React 18** | Biblioteca de UI |
+| **Next.js 16** | Framework full-stack |
+| **TypeScript** | Tipagem estática |
+| **Tailwind CSS** | Estilização utilitária |
+
+### Backend
+
+| Tecnologia | Propósito |
+|------------|-----------|
+| **Next.js API Routes** | Endpoints serverless |
+| **Fetch API** | Requisições HTTP |
+| **Caching** | Revalidação a cada 30min |
+
+### APIs Externas
+
+#### Open-Meteo Air Quality API
+
+```
+https://air-quality-api.open-meteo.com/v1/air-quality
+```
+
+**Parâmetros:**
+- `latitude` - Latitude da cidade
+- `longitude` - Longitude da cidade
+- `hourly` - Variáveis: pm2_5, pm10, ozone, nitrogen_dioxide, etc.
+- `timezone` - Fuso horário (America/Sao_Paulo)
+- `forecast_days` - Dias de previsão
+
+#### Open-Meteo Weather API
+
+```
+https://api.open-meteo.com/v1/forecast
+```
+
+**Parâmetros:**
+- `latitude` - Latitude da cidade
+- `longitude` - Longitude da cidade
+- `current` - Variáveis atuais: temperatura, umidade, vento, etc.
+
+## Fluxo de Dados
+
+### 1. Carregamento Inicial
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Page
+    participant API
+    participant OpenMeteo
+
+    User->>Page: Acessa /?city=Guarapuava
+    Page->>API: GET /api/air-quality?lat=-25.395&lon=-51.457
+    API->>OpenMeteo: Fetch Air Quality + Weather
+    OpenMeteo-->>API: JSON Data
+    API->>API: Process & Transform
+    API-->>Page: CityAirQuality JSON
+    Page-->>User: Render UI
+```
+
+### 2. Mudança de Cidade
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Selector
+    participant Page
+    participant API
+
+    User->>Selector: Seleciona cidade
+    Selector->>Page: onCityChange(city)
+    Page->>Page: setSelectedCity(city)
+    Page->>API: fetchData(city)
+    API-->>Page: Novos dados
+    Page-->>User: Atualiza UI
+```
+
+## Performance
+
+### Estratégias de Otimização
+
+1. **Revalidação de Cache**
+   - Dados são cacheados por 30 minutos (1800s)
+   - Reduz chamadas à API externa
+   - Melhora tempo de resposta
+
+2. **Requisições Paralelas**
+   ```typescript
+   const [airQualityRes, weatherRes] = await Promise.all([
+     fetch(airQualityUrl),
+     fetch(weatherUrl)
+   ]);
+   ```
+
+3. **Componentes Client-Side**
+   - `"use client"` apenas onde necessário
+   - Reduz hidratação desnecessária
+
+4. **CSS Utilitário**
+   - Tailwind CSS com purging automático
+   - Bundle CSS mínimo em produção
+
+## Segurança
+
+### Medidas Implementadas
+
+- ✅ Validação de parâmetros (lat/lon obrigatórios)
+- ✅ Tratamento de erros com fallback
+- ✅ Sem exposição de credenciais (API gratuita)
+- ✅ Headers de segurança do Next.js
+
+---
+
+*Próximo: [API](./api.mdx)*

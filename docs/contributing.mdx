@@ -1,0 +1,293 @@
+# Guia de Contribuição
+
+## Como Contribuir
+
+Obrigado pelo interesse em contribuir com o AirSchool! Este é um projeto educacional open-source e todas as contribuições são bem-vindas.
+
+---
+
+## Código de Conduta
+
+- Seja respeitoso e inclusivo
+- Aceite críticas construtivas
+- Foque no que é melhor para a comunidade
+- Mostre empatia para com outros membros da comunidade
+
+---
+
+## Formas de Contribuir
+
+### 1. Reportar Bugs
+
+Se encontrou um bug, abra uma issue incluindo:
+
+- **Título** claro e descritivo
+- **Passos para reproduzir** o problema
+- **Comportamento esperado** vs. comportamento atual
+- **Screenshots** se aplicável
+- **Ambiente**: navegador, sistema operacional, etc.
+
+### 2. Sugerir Melhorias
+
+Sugestões de novas funcionalidades são bem-vindas! Abra uma issue descrevendo:
+
+- O problema que a funcionalidade resolve
+- Como você imagina que funcionaria
+- Alternativas consideradas
+
+### 3. Contribuir com Código
+
+Veja o fluxo completo abaixo.
+
+---
+
+## Fluxo de Contribuição
+
+### 1. Fork e Clone
+
+```bash
+# Faça fork do repositório no GitHub
+# Clone seu fork
+git clone https://github.com/seu-usuario/airschool.git
+cd airschool
+```
+
+### 2. Configure o Ambiente
+
+```bash
+# Instale as dependências
+npm install
+
+# Crie o arquivo de ambiente (se necessário)
+# O projeto usa API gratuita, então não precisa de .env
+```
+
+### 3. Crie uma Branch
+
+```bash
+# Crie uma branch para sua contribuição
+git checkout -b feature/nova-funcionalidade
+# ou
+git checkout -b fix/corrigir-bug
+```
+
+### 4. Faça suas Alterações
+
+- Siga os padrões de código existentes
+- Escreva código limpo e legível
+- Adicione comentários quando necessário
+- Mantenha commits atômicos e descritivos
+
+### 5. Execute os Testes
+
+```bash
+# Verifique erros de lint
+npm run lint
+
+# Verifique erros de tipo
+npm run type-check
+
+# Execute os testes (se houver)
+npm test
+```
+
+### 6. Commit suas Alterações
+
+Use mensagens de commit claras:
+
+```bash
+# Formato recomendado
+git commit -m "tipo: descrição breve"
+
+# Exemplos
+git commit -m "feat: adiciona gráfico de histórico de AQI"
+git commit -m "fix: corrige cálculo do índice de qualidade"
+git commit -m "docs: atualiza documentação da API"
+git commit -m "style: formata código com prettier"
+git commit -m "refactor: simplifica lógica de cache"
+```
+
+**Tipos de commit:**
+- `feat`: Nova funcionalidade
+- `fix`: Correção de bug
+- `docs`: Documentação
+- `style`: Formatação (não afeta lógica)
+- `refactor`: Refatoração de código
+- `test`: Adição/correção de testes
+- `chore`: Tarefas de manutenção
+
+### 7. Push e Pull Request
+
+```bash
+# Push para seu fork
+git push origin feature/nova-funcionalidade
+```
+
+Acesse o GitHub e abra um Pull Request.
+
+---
+
+## Padrões de Código
+
+### TypeScript
+
+- Use tipagem explícita para props e retornos
+- Evite `any`, prefira tipos específicos
+- Use interfaces para objetos complexos
+
+```typescript
+// Bom
+interface CityData {
+  name: string;
+  lat: number;
+  lon: number;
+}
+
+function getCity(name: string): CityData | undefined {
+  // ...
+}
+
+// Evite
+function getCity(name: any): any {
+  // ...
+}
+```
+
+### React
+
+- Prefira componentes funcionais
+- Use hooks para estado e efeitos
+- Extraia lógica complexa para funções separadas
+
+```typescript
+// Bom
+"use client";
+
+import { useState } from "react";
+
+export function MyComponent({ data }: MyComponentProps) {
+  const [state, setState] = useState(initialState);
+  
+  return <div>{/* ... */}</div>;
+}
+```
+
+### Estilização
+
+- Use Tailwind CSS
+- Siga as classes existentes
+- Mantenha responsividade
+
+```typescript
+// Bom - seguindo padrões do projeto
+className="rounded-2xl bg-white p-6 shadow-lg border border-gray-200"
+
+// Evite - inline styles
+style={{ borderRadius: '16px', padding: '24px' }}
+```
+
+### Nomeação
+
+- **Componentes**: PascalCase (`CitySelector.tsx`)
+- **Funções**: camelCase (`getHealthRecommendation`)
+- **Constantes**: UPPER_SNAKE_CASE (`PARANA_CITIES`)
+- **Arquivos**: PascalCase para componentes
+
+---
+
+## Estrutura do Projeto
+
+```
+airschool/
+├── src/
+│   ├── app/              # Páginas e API routes
+│   │   ├── layout.tsx    # Layout principal
+│   │   ├── page.tsx      # Página inicial
+│   │   └── api/          # Endpoints da API
+│   │       ├── air-quality/
+│   │       │   ├── route.ts
+│   │       │   └── forecast/
+│   │       │       └── route.ts
+│   │       └── cities/
+│   │           └── route.ts
+│   │
+│   ├── components/       # Componentes React
+│   │   ├── CitySelector.tsx
+│   │   ├── RecommendationCard.tsx
+│   │   ├── WeatherCard.tsx
+│   │   ├── AirQualityDetails.tsx
+│   │   └── ForecastCard.tsx
+│   │
+│   ├── lib/              # Utilitários
+│   │   └── airQualityUtils.ts
+│   │
+│   └── types/            # Tipos TypeScript
+│       └── airQuality.ts
+│
+├── docs/                 # Documentação MDX
+└── public/               # Arquivos estáticos
+```
+
+---
+
+## Testes
+
+### Antes de Submeter
+
+Execute sempre:
+
+```bash
+# Lint
+npm run lint
+
+# Type check
+npm run type-check
+
+# Build (verifica se compila)
+npm run build
+```
+
+### Testes Manuais
+
+1. Execute `npm run dev`
+2. Teste a funcionalidade implementada
+3. Verifique responsividade (mobile, tablet, desktop)
+4. Teste diferentes cidades e cenários
+
+---
+
+## Recursos Úteis
+
+### Documentação
+
+- [Next.js Docs](https://nextjs.org/docs)
+- [React Docs](https://react.dev)
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+- [Tailwind CSS](https://tailwindcss.com/docs)
+
+### APIs Utilizadas
+
+- [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api)
+- [Open-Meteo Weather API](https://open-meteo.com/en/docs)
+
+---
+
+## Dúvidas?
+
+Se tiver dúvidas sobre como contribuir:
+
+1. Abra uma issue com a tag `question`
+2. Consulte a documentação existente
+3. Entre em contato com os mantenedores
+
+---
+
+## Licença
+
+Ao contribuir, você concorda que suas contribuições serão licenciadas sob a licença MIT do projeto.
+
+---
+
+*Obrigado por contribuir com o AirSchool! 🎉*
+
+*Voltar para: [Documentação Principal](./index.mdx)*
